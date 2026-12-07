@@ -1,70 +1,31 @@
-# Predicting and Explaining Movie Revenue
+# Can you predict a movie’s box office?
 
-A Power BI and Python project using the TMDB 5000 Movie Dataset. It asks how much of recorded movie revenue can be predicted using metadata available near release, where the predictions fail, and what the model relies on.
+A Power BI case study on predicting **recorded movie revenue** and explaining where those predictions go wrong. I started with the TMDB 5000 dataset and tried to answer a practical question: if all I know is a film’s metadata near release, how much confidence should I put in the forecast?
 
-**[Open the Power BI report](TMDB_Revenue_Research_Reviewed.pbix)** · **[Research paper](docs/Research_Paper.pdf)** · **[Defence slides](docs/Movie_revenue_slide.pdf)** · **[Tiếng Việt](#bắt-đầu-nhanh)**
+[Download the Power BI report](TMDB_Revenue_Research_Reviewed.pbix?raw=true) · [Read the paper](docs/Research_Paper.pdf) · [See the slides](docs/Movie_revenue_slide.pdf) · [Run the project](docs/reproduce.md)
 
-![Power BI Explainable AI page with global importance and local SHAP explanations](figures/power-bi-explainable-ai.png)
+![Explainable AI page in Power BI. Feature importance is on the left; film-level SHAP charts are on the right.](figures/power-bi-explainable-ai.png)
 
-## What the analysis found
+## The result that changed how I read the scorecard
 
-- **Random Forest** was selected before viewing the holdout: mean chronological validation RMSE **1.6576** on the log scale. On the 676-film test set, it gave the best USD MAE (**$85.37M**, about **41.5%** below the mean-log baseline).
-- **XGBoost** gave the lowest holdout RMSE on the log scale (**1.5133**). Model ranking depends on which split and error scale you use.
-- **Budget** was the strongest feature in permutation importance and mean absolute SHAP. For Random Forest, films with budget above $50M were about 31.5% of the test set but accounted for roughly 65% of absolute dollar error. This is a risk signal, not a recommendation to spend more.
+**Random Forest missed by $85.37M per film on average** on the 676-film holdout. That was 41.5% better than the mean-log baseline. But switch the scorecard to **RMSE on the log scale** and XGBoost comes out ahead. Both results are correct: the two metrics answer different questions.
 
-| Model | Validation RMSE (log) ↓ | Test RMSE (log) ↓ | Test MAE (USD M) ↓ | Test R² (USD) ↑ |
-|---|---:|---:|---:|---:|
-| Mean-log baseline | 2.2619 | 2.2052 | 145.88 | −0.305 |
-| Linear Regression | 1.7227 | 1.5718 | 107.22 | 0.081 |
-| Random Forest | **1.6576** | 1.5800 | **85.37** | **0.575** |
-| XGBoost | 1.6603 | **1.5133** | 88.84 | 0.504 |
+The errors weren’t spread evenly, either. Films with recorded budgets above $50M made up about **32% of the test set** and **65% of Random Forest’s absolute dollar error**. That’s the group I’d check first before relying on a forecast.
 
-## Research questions and where to find the evidence
+## A good route through the report
 
-| Question | Report page |
-|---|---|
-| RQ1 · Which measured factors are associated with recorded revenue? | RQ Evidence |
-| RQ2 · How do ratings, vote counts and popularity relate to revenue? | RQ Evidence |
-| RQ3 · How is budget associated with revenue? | Revenue Exploration, RQ Evidence |
-| RQ4 · Which genres have higher typical revenue? | Revenue Exploration, RQ Evidence |
-| RQ5 · Can machine learning improve on the baseline, and where does it fail? | Model Comparison, Error Investigation |
-| RQ6 · What features drive fitted predictions, globally and for individual films? | Explainable AI |
+1. **Revenue Exploration:** Look at the gap between mean and median revenue before comparing genres. A few very large films change the ranking.
+2. **Model Comparison → Error Investigation:** Switch between log RMSE and dollar MAE, then see which budget groups account for most of the dollar error.
+3. **Explainable AI:** Find *Nurse 3-D*. The budget in the data is **$10**, recorded revenue is **$10M**, and the prediction is about **$81**. SHAP helps explain why the model went so low. It doesn’t tell us whether the budget entry is correct.
 
-**Workflow:** TMDB movies + credits → eligible movies → chronological split → 3 expanding-window validation folds → fixed holdout → CSV evidence → Power BI semantic model and visuals. Rating, vote count and popularity are retrospective signals and do not enter the predictive features. Model errors are measured on both the log and USD scales. SHAP explains predictions, not causal effects.
+## How I tested it
 
-## Bắt đầu nhanh
+I kept **3,375** released films with valid dates and positive recorded revenue. I trained on **2,699** earlier films and held out **676** later ones. Random Forest was selected using three expanding-window validation folds, before I compared the models on the holdout. Ratings, vote count and popularity are shown in the exploratory pages but excluded from the forecasts because they can accumulate after release.
 
-1. **Chỉ xem dashboard:** tải và mở `TMDB_Revenue_Research_Reviewed.pbix` bằng Power BI Desktop. Bản này có dữ liệu nghiên cứu đã lưu, không cần Refresh để xem.
-2. **Xem/chỉnh source:** mở `TMDB_Revenue_Research.pbip`. Trước khi Refresh, đặt tham số `RootFolder` trong Power Query thành đường dẫn đến thư mục repo vừa clone, chính là thư mục chứa `outputs/`. Nếu sửa trực tiếp source, đóng Power BI rồi sửa biểu thức trong `TMDB_Revenue_Research.SemanticModel/definition/expressions.tmdl`, sau đó mở lại PBIP.
-3. **Tái lập bằng Python:** cài Python 3.11, tải hai CSV gốc từ [Kaggle: TMDB 5000 Movie Dataset](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata), rồi đặt theo cấu trúc dưới. Hai CSV gốc không được đưa lại lên repo; `outputs/` là bản kết quả đã tạo, đủ để Refresh báo cáo sau khi chỉnh đường dẫn.
+This is a historical benchmark, not a tool for approving a film budget. Recorded revenue isn’t profit, and neither correlation nor SHAP tells you what would happen if you changed the budget.
 
-```text
-tmdb_5000_movies.csv/tmdb_5000_movies.csv
-tmdb_5000_credits.csv/tmdb_5000_credits.csv
-```
+**Muốn xem nhanh?** Tải file PBIX ở đầu trang và mở bằng Power BI Desktop. Không cần Refresh để xem bộ kết quả đã lưu. Nếu muốn sửa mô hình hoặc chạy lại Python, xem [hướng dẫn tái lập](docs/reproduce.md).
 
-```powershell
-py -3.11 -m venv .venv
-& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-& .\.venv\Scripts\python.exe tmdb_pipeline.py
-& .\.venv\Scripts\python.exe rq_association_analysis.py
-& .\.venv\Scripts\python.exe prepare_rq_evidence_data.py
-```
+### Data credit
 
-## Repository map
-
-| Location | Purpose |
-|---|---|
-| `TMDB_Revenue_Research_Reviewed.pbix` | Ready-to-open dashboard (eight pages) |
-| `TMDB_Revenue_Research.pbip`, `*.Report/`, `*.SemanticModel/` | Editable report and TMDL model, versioned as text |
-| `tmdb_pipeline.py`, `rq_association_analysis.py`, `prepare_rq_evidence_data.py` | Modeling, association tests, and report evidence export |
-| `outputs/` | Existing results for refresh: data views, metrics, CV, predictions and explanations |
-| `docs/`, `figures/` | Paper, slides, screenshot and analytical figures |
-| `TMDB_Editorial.json` | Dashboard theme |
-
-## Where the conclusions stop
-
-The study retains 3,375 of 4,803 source records: released films with valid dates and positive recorded revenue. Results apply to this sample, not the whole film market. Recorded revenue is not profit. Dollar values are nominal, the holdout is historical, and the metadata snapshot has no field-level availability timestamps. This is a research benchmark, not a budget approval system.
-
-**Data credit:** The source movie metadata is from [The Movie Database (TMDB)](https://www.themoviedb.org/) via the [TMDB 5000 Movie Dataset](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata). This project is not affiliated with or endorsed by TMDB. Consult the upstream dataset terms for reuse.
-
+This academic project uses data from [The Movie Database (TMDB)](https://www.themoviedb.org/) via the [TMDB 5000 Movie Dataset](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata). It is not endorsed or certified by TMDB. The raw source CSVs are not redistributed here.
