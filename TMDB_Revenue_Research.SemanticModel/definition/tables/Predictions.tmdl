@@ -1,0 +1,110 @@
+table Predictions
+	lineageTag: 245a6c4d-ac56-4c11-9a15-59e7d34c879d
+
+	measure 'Actual log revenue' = AVERAGE(Predictions[actual_log])
+		formatString: 0.00
+		lineageTag: 6751b9a8-ff3e-48d6-887f-9230906c3423
+
+	measure 'Predicted log revenue' = AVERAGE(Predictions[predicted_log])
+		formatString: 0.00
+		lineageTag: a37a6308-ea3b-4b47-98e0-7b07a5cbb4ac
+
+	measure 'Residual log' = AVERAGE(Predictions[residual_log])
+		formatString: 0.00
+		lineageTag: 11d3949d-74ee-4e2e-929d-977646f71367
+
+	measure 'Absolute error USD' = AVERAGE(Predictions[abs_error_usd])
+		formatString: #,0
+		lineageTag: a43103b9-198f-492b-9731-cb3d471b5de0
+
+	measure 'Actual revenue USD' = AVERAGE(Predictions[revenue])
+		formatString: #,0
+		lineageTag: c9c718ed-59cc-41e9-806f-d4c43af4676d
+
+	measure 'Predicted revenue USD' = AVERAGE(Predictions[predicted_revenue])
+		formatString: #,0
+		lineageTag: 9790b493-83bc-412d-97ba-386d3a07c9a7
+
+	column id
+		dataType: int64
+		lineageTag: bf9cbfaa-2fcf-4503-8675-bfeca438a7fa
+		summarizeBy: none
+		sourceColumn: id
+
+	column title
+		dataType: string
+		lineageTag: c3cfc716-6ed3-4bd4-b134-272dc434494c
+		summarizeBy: none
+		sourceColumn: title
+
+	column year
+		dataType: int64
+		lineageTag: 50445c2f-6ecf-44ba-b9c9-6993ecddff65
+		summarizeBy: none
+		sourceColumn: year
+
+	column budget
+		dataType: double
+		lineageTag: 824e11e4-e332-4ac0-80a4-62568fead282
+		summarizeBy: none
+		sourceColumn: budget
+
+	column revenue
+		dataType: double
+		lineageTag: 3f4534e6-65ce-47cf-b514-2e7c74e9454f
+		summarizeBy: none
+		sourceColumn: revenue
+
+	column model
+		dataType: string
+		lineageTag: 069a5650-bd3c-471c-846d-d28b7fe6e48f
+		summarizeBy: none
+		sourceColumn: model
+
+	column predicted_revenue
+		dataType: double
+		lineageTag: 198fe668-6a8f-433d-86ed-74a06db294df
+		summarizeBy: none
+		sourceColumn: predicted_revenue
+
+	column actual_log
+		dataType: double
+		lineageTag: edab93eb-ac49-49c2-ac91-d024b6a6b252
+		summarizeBy: none
+		sourceColumn: actual_log
+
+	column predicted_log
+		dataType: double
+		lineageTag: f0bc47b2-d42d-451a-bbf9-2bebf767d613
+		summarizeBy: none
+		sourceColumn: predicted_log
+
+	column residual_log
+		dataType: double
+		lineageTag: 6eeca43a-f722-4c05-afad-6990af061355
+		summarizeBy: none
+		sourceColumn: residual_log
+
+	column abs_error_usd
+		dataType: double
+		lineageTag: 680d1cf2-6c38-439b-9247-a73a32745de1
+		summarizeBy: none
+		sourceColumn: abs_error_usd
+
+	column budget_group
+		dataType: string
+		lineageTag: 3c8dc573-f653-4e01-9a50-051e01c4daf9
+		summarizeBy: none
+		sourceColumn: budget_group
+
+	partition Predictions = m
+		mode: import
+		source =
+				let
+					Raw = Csv.Document(File.Contents(RootFolder & "/outputs/predictions.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),
+					Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+					Typed = Table.TransformColumnTypes(Nulls, {{"id", Int64.Type}, {"title", type text}, {"year", Int64.Type}, {"budget", type number}, {"revenue", type number}, {"model", type text}, {"predicted_revenue", type number}, {"actual_log", type number}, {"predicted_log", type number}, {"residual_log", type number}, {"abs_error_usd", type number}, {"budget_group", type text}}, "en-US")
+				in
+					Typed
+

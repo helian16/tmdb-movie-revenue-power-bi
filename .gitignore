@@ -1,0 +1,17 @@
+# Machine-local Power BI state
+**/.pbi/
+**/.DS_Store
+# Local runtime and raw data
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+tmdb_5000_movies.csv/
+tmdb_5000_credits.csv/
+*.zip
+*.abf
+*.log
+*.tmp
+

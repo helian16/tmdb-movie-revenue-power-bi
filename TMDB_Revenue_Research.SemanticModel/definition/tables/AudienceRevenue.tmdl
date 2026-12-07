@@ -1,0 +1,68 @@
+table AudienceRevenue
+	lineageTag: 42d4d2d5-f504-46ac-9afc-e5d024791e0a
+
+	measure Rating = AVERAGE(AudienceRevenue[vote_average])
+		formatString: 0.00
+		lineageTag: 6cc32ae7-a04b-4741-9c81-20f8f293fb84
+
+	measure 'Log popularity' = AVERAGE(AudienceRevenue[log_popularity])
+		formatString: 0.00
+		lineageTag: 8a82560b-56f4-4ec8-a9a8-638d5f2fa3da
+
+	measure 'Log revenue' = AVERAGE(AudienceRevenue[log_revenue])
+		formatString: 0.00
+		lineageTag: 886cfe92-d507-49b5-af81-415926fcf8dc
+
+	column id
+		dataType: int64
+		lineageTag: dcd50b81-c6ba-4bfe-aeb1-5639f4f0880a
+		summarizeBy: none
+		sourceColumn: id
+
+	column title
+		dataType: string
+		lineageTag: a762ab1f-808d-45ad-b2cd-d645da69610c
+		summarizeBy: none
+		sourceColumn: title
+
+	column vote_average
+		dataType: double
+		lineageTag: dc417833-870d-4c8d-bf9a-54f02d99b6fb
+		summarizeBy: none
+		sourceColumn: vote_average
+
+	column popularity
+		dataType: double
+		lineageTag: 1816bba8-7207-4a8e-8e30-a3594c5cf31a
+		summarizeBy: none
+		sourceColumn: popularity
+
+	column revenue
+		dataType: double
+		lineageTag: b9b3a7f4-ed00-47a4-9c8c-fc9a4466298f
+		summarizeBy: none
+		sourceColumn: revenue
+
+	column log_revenue
+		dataType: double
+		lineageTag: 4dccc448-6fc6-469c-a4a9-1cbb57e08dc4
+		summarizeBy: none
+		sourceColumn: log_revenue
+
+	column log_popularity
+		dataType: double
+		lineageTag: 5e0e93e4-a5aa-4227-baf6-9d847cf8aad2
+		summarizeBy: none
+		sourceColumn: log_popularity
+
+	partition AudienceRevenue = m
+		mode: import
+		source =
+				let
+					Raw = Csv.Document(File.Contents(RootFolder & "/outputs/audience_revenue.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),
+					Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+					Typed = Table.TransformColumnTypes(Nulls, {{"id", Int64.Type}, {"title", type text}, {"vote_average", type number}, {"popularity", type number}, {"revenue", type number}, {"log_revenue", type number}, {"log_popularity", type number}}, "en-US")
+				in
+					Typed
+

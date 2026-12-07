@@ -1,0 +1,30 @@
+table Quality
+	lineageTag: 60ef15c8-5388-485b-95ab-fa22d045186c
+
+	measure Records = SUM(Quality[count])
+		formatString: #,0
+		lineageTag: 78a3e494-244a-4461-a1e7-659ec856f1c5
+
+	column stage
+		dataType: string
+		lineageTag: 83483b84-a8e5-4740-809c-75f83b668e3f
+		summarizeBy: none
+		sourceColumn: stage
+
+	column count
+		dataType: int64
+		lineageTag: d09ff1a5-8256-41dd-9d93-7a17351bf80d
+		summarizeBy: none
+		sourceColumn: count
+
+	partition Quality = m
+		mode: import
+		source =
+				let
+					Raw = Csv.Document(File.Contents(RootFolder & "/outputs/quality.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),
+					Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+					Typed = Table.TransformColumnTypes(Nulls, {{"stage", type text}, {"count", Int64.Type}}, "en-US")
+				in
+					Typed
+

@@ -1,0 +1,52 @@
+table RevenueAssociations
+	lineageTag: e638f2dc-eba4-4d6a-9495-c40f896d16ce
+
+	measure 'Spearman rho' = MAX(RevenueAssociations[rho])
+		formatString: 0.000
+		lineageTag: 6c218eae-9ba3-44f8-a05d-b31881aa5240
+
+	measure 'Sample size' = MAX(RevenueAssociations[n])
+		formatString: #,0
+		lineageTag: ed2728e9-2cc1-4628-89e7-156dc91e6393
+
+	column factor
+		dataType: string
+		lineageTag: 90afaa6d-700c-4d18-aff6-f1d3fdfe9b6c
+		summarizeBy: none
+		sourceColumn: factor
+
+	column n
+		dataType: int64
+		lineageTag: 3efea528-8a21-4e5e-9bc5-4400c4080a89
+		summarizeBy: none
+		sourceColumn: n
+
+	column rho
+		dataType: double
+		lineageTag: f21d936a-6b83-44b5-97d2-e694e0b16e71
+		summarizeBy: none
+		sourceColumn: rho
+
+	column p
+		dataType: double
+		lineageTag: 1ebd6769-cd09-4b62-aea0-9bcb4724dc2b
+		summarizeBy: none
+		sourceColumn: p
+
+	column q_bh
+		dataType: double
+		lineageTag: 1d927164-8fd3-4574-bff6-59c0ac72208d
+		summarizeBy: none
+		sourceColumn: q_bh
+
+	partition RevenueAssociations = m
+		mode: import
+		source =
+				let
+					Raw = Csv.Document(File.Contents(RootFolder & "/outputs/rq_associations.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),
+					Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+					Typed = Table.TransformColumnTypes(Nulls, {{"factor", type text}, {"n", Int64.Type}, {"rho", type number}, {"p", type number}, {"q_bh", type number}}, "en-US")
+				in
+					Typed
+

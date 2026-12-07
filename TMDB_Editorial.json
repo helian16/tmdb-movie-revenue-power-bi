@@ -1,0 +1,62 @@
+{
+  "name": "TMDB Editorial Cinema",
+  "dataColors": [
+    "#286C70",
+    "#9D731C",
+    "#B45D3C",
+    "#65747C",
+    "#89918F"
+  ],
+  "background": "#F5F1E8",
+  "foreground": "#20252B",
+  "tableAccent": "#286C70",
+  "good": "#286C70",
+  "neutral": "#9D731C",
+  "bad": "#B45D3C",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 32,
+      "color": "#286C70"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 18,
+      "color": "#20252B"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#20252B"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12,
+      "color": "#20252B"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "*": [
+          {
+            "displayUnits": 1,
+            "labelDisplayUnits": 1,
+            "valueDisplayUnits": 1
+          }
+        ]
+      }
+    },
+    "cardVisual": {
+      "*": {
+        "value": [
+          {
+            "$id": "default",
+            "labelDisplayUnits": 1,
+            "valueDisplayUnits": 1
+          }
+        ]
+      }
+    }
+  }
+}

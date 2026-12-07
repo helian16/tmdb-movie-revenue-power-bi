@@ -1,0 +1,44 @@
+table Genres
+	lineageTag: c30cd5f0-1571-48dc-bbde-3da588819fef
+
+	measure 'Genre films' = COUNTROWS(Genres)
+		formatString: #,0
+		lineageTag: fcc44bc9-7eef-474b-9068-2ff350a25f8b
+
+	measure 'Genre average revenue' = AVERAGE(Genres[revenue])
+		formatString: #,0
+		lineageTag: 9b9dba26-4e06-49e4-8584-d2959daa3e02
+
+	measure 'Genre median revenue' = IF(COUNTROWS(Genres) >= 30, MEDIAN(Genres[revenue]))
+		formatString: #,0
+		lineageTag: 98ee076a-def3-482f-801c-948b8955ae17
+
+	column id
+		dataType: int64
+		lineageTag: b8e1bb11-3452-484f-8ab4-d7b7e4f39c74
+		summarizeBy: none
+		sourceColumn: id
+
+	column revenue
+		dataType: double
+		lineageTag: 3df46f3e-fc98-4b0a-97b8-a72befa39e1f
+		summarizeBy: none
+		sourceColumn: revenue
+
+	column genre
+		dataType: string
+		lineageTag: 5b147cba-bf94-4b9c-a61c-378aa6a20a70
+		summarizeBy: none
+		sourceColumn: genre
+
+	partition Genres = m
+		mode: import
+		source =
+				let
+					Raw = Csv.Document(File.Contents(RootFolder & "/outputs/genres.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),
+					Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+					Typed = Table.TransformColumnTypes(Nulls, {{"id", Int64.Type}, {"revenue", type number}, {"genre", type text}}, "en-US")
+				in
+					Typed
+

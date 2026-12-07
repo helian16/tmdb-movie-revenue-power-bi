@@ -1,0 +1,76 @@
+table Metrics
+	lineageTag: 05bb8ae8-13b9-4739-b3b9-79afe4beaa19
+
+	measure 'Test RMSE log' = MAX(Metrics[rmse_log])
+		formatString: 0.000
+		lineageTag: b5514cba-809c-4f2d-8f29-c37bdf6ce3db
+
+	measure 'Validation RMSE log' = MAX(Metrics[cv_rmse_log])
+		formatString: 0.000
+		lineageTag: eda6f68a-644b-4be9-a83a-6d942860ac36
+
+	measure 'Test MAE USD' = MAX(Metrics[mae_usd])
+		formatString: #,0
+		lineageTag: 333c5b49-2132-411a-b141-fb48ddfbf364
+
+	measure 'Test RMSE USD' = MAX(Metrics[rmse_usd])
+		formatString: #,0
+		lineageTag: 4fe072b7-453b-4ed6-8b88-d5c2dfd5d13f
+
+	measure 'Test R squared' = MAX(Metrics[r2_usd])
+		formatString: 0.000
+		lineageTag: 4a28b1c6-f9b2-48b5-a767-293503cd4566
+
+	column model
+		dataType: string
+		lineageTag: f4eeb952-106c-4b3a-912b-23291477d782
+		summarizeBy: none
+		sourceColumn: model
+
+	column rmse_log
+		dataType: double
+		lineageTag: 51cfe549-da29-48d7-be1a-01d79fe0d595
+		summarizeBy: none
+		sourceColumn: rmse_log
+
+	column mae_usd
+		dataType: double
+		lineageTag: d170f19b-6caa-4f8b-8fc8-f48ae0ea2448
+		summarizeBy: none
+		sourceColumn: mae_usd
+
+	column rmse_usd
+		dataType: double
+		lineageTag: e455436c-af4e-437b-a6c0-115d4ea0858b
+		summarizeBy: none
+		sourceColumn: rmse_usd
+
+	column r2_usd
+		dataType: double
+		lineageTag: 596681c6-d2d6-4cd4-9a01-601f20e50a1a
+		summarizeBy: none
+		sourceColumn: r2_usd
+
+	column cv_rmse_log
+		dataType: double
+		lineageTag: 473997c1-4815-441a-80a1-5386a89b19cc
+		summarizeBy: none
+		sourceColumn: cv_rmse_log
+
+	column selected
+		dataType: int64
+		lineageTag: e2172bbb-f5ea-4c74-b479-c417b4d16bcb
+		summarizeBy: none
+		sourceColumn: selected
+
+	partition Metrics = m
+		mode: import
+		source =
+				let
+					Raw = Csv.Document(File.Contents(RootFolder & "/outputs/metrics.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),
+					Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+					Typed = Table.TransformColumnTypes(Nulls, {{"model", type text}, {"rmse_log", type number}, {"mae_usd", type number}, {"rmse_usd", type number}, {"r2_usd", type number}, {"cv_rmse_log", type number}, {"selected", Int64.Type}}, "en-US")
+				in
+					Typed
+

@@ -1,0 +1,20 @@
+table Models
+	lineageTag: de6b9f05-8366-4d1c-8ba9-75a1502104ca
+
+	column model
+		dataType: string
+		lineageTag: 228551c8-b7f5-4a42-b3b7-506f1e651611
+		summarizeBy: none
+		sourceColumn: model
+
+	partition Models = m
+		mode: import
+		source =
+				let
+					Raw = Csv.Document(File.Contents(RootFolder & "/outputs/models.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),
+					Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+					Typed = Table.TransformColumnTypes(Nulls, {{"model", type text}}, "en-US")
+				in
+					Typed
+

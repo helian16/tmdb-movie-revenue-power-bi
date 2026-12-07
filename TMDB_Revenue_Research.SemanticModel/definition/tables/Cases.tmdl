@@ -1,0 +1,62 @@
+table Cases
+	lineageTag: 2eea1683-8f80-4890-b421-3c0875e20c8f
+
+	measure 'SHAP contribution log' = SUM('Cases'[contribution])
+		formatString: 0.000
+		lineageTag: d1b71e50-a388-4a46-b759-86df5e8e0c59
+
+	measure 'Base log prediction' = MAX('Cases'[base_log])
+		formatString: 0.000
+		lineageTag: 21492eee-5e1e-4cfe-9ab2-e86796a8a5ca
+
+	measure 'Case prediction log' = MAX('Cases'[prediction_log])
+		formatString: 0.000
+		lineageTag: f9977c2a-0595-4bb3-8a53-6b36fb2ae0fe
+
+	column title
+		dataType: string
+		lineageTag: 79a30af0-1a44-406d-b3c7-f2499135b3f0
+		summarizeBy: none
+		sourceColumn: title
+
+	column feature
+		dataType: string
+		lineageTag: 09840b27-83c7-4ff1-941f-88f080a5b1d3
+		summarizeBy: none
+		sourceColumn: feature
+
+	column contribution
+		dataType: double
+		lineageTag: d36d156f-cc5b-4d11-8884-7a4bf9a74f06
+		summarizeBy: none
+		sourceColumn: contribution
+
+	column base_log
+		dataType: double
+		lineageTag: 253aca55-bff5-45dc-8ff6-7d16d1628ea9
+		summarizeBy: none
+		sourceColumn: base_log
+
+	column prediction_log
+		dataType: double
+		lineageTag: 777cf634-2904-4539-a41e-a27426fbebe4
+		summarizeBy: none
+		sourceColumn: prediction_log
+
+	column model
+		dataType: string
+		lineageTag: 900065f7-896a-44ce-9127-6f16eb7eb783
+		summarizeBy: none
+		sourceColumn: model
+
+	partition Cases = m
+		mode: import
+		source =
+				let
+					Raw = Csv.Document(File.Contents(RootFolder & "/outputs/shap_cases.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),
+					Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+					Typed = Table.TransformColumnTypes(Nulls, {{"title", type text}, {"feature", type text}, {"contribution", type number}, {"base_log", type number}, {"prediction_log", type number}, {"model", type text}}, "en-US")
+				in
+					Typed
+

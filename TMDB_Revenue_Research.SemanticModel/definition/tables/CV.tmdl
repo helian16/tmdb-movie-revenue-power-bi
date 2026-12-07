@@ -1,0 +1,42 @@
+table CV
+	lineageTag: 8a7d7399-3b86-491d-972e-f59a5210208a
+
+	measure 'Fold RMSE log' = AVERAGE(CV[rmse_log])
+		formatString: 0.000
+		lineageTag: fc92b0b2-7f0c-4669-9bd8-1f3154069ec1
+
+	column model
+		dataType: string
+		lineageTag: fa593a58-d569-498d-9a7d-cec896ad7cb8
+		summarizeBy: none
+		sourceColumn: model
+
+	column candidate
+		dataType: int64
+		lineageTag: dc38a38b-2861-4f26-91ad-927bfefcd035
+		summarizeBy: none
+		sourceColumn: candidate
+
+	column fold
+		dataType: int64
+		lineageTag: 080e5229-7527-42a9-aeca-096b6032c810
+		summarizeBy: none
+		sourceColumn: fold
+
+	column rmse_log
+		dataType: double
+		lineageTag: 5600aec7-9ba1-423e-867a-7f6a3089f5be
+		summarizeBy: none
+		sourceColumn: rmse_log
+
+	partition CV = m
+		mode: import
+		source =
+				let
+					Raw = Csv.Document(File.Contents(RootFolder & "/outputs/cv_results.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Headers = Table.PromoteHeaders(Raw, [PromoteAllScalars=true]),
+					Nulls = Table.ReplaceValue(Headers, "", null, Replacer.ReplaceValue, Table.ColumnNames(Headers)),
+					Typed = Table.TransformColumnTypes(Nulls, {{"model", type text}, {"candidate", Int64.Type}, {"fold", Int64.Type}, {"rmse_log", type number}}, "en-US")
+				in
+					Typed
+
