@@ -15,3 +15,15 @@ tmdb_5000_credits.csv/
 *.log
 *.tmp
 
+
+# Generated results and submission artifacts
+/outputs/
+/figures/
+/docs/
+/TMDB_Revenue_Research.Report/
+/TMDB_Revenue_Research.SemanticModel/
+*.pdf
+*.pbix
+*.pbip
+*.tex
+*.bib

@@ -1,3 +1,0 @@
-expression RootFolder = "C:/path/to/tmdb-movie-revenue-power-bi" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
-	lineageTag: 76998161-2370-4b0a-8f6c-95ebee1ab4d2
-
